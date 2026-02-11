@@ -1,0 +1,186 @@
+<html. tt.toe>
+<html>
+<head>
+    <title>Tic Tac Toe</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            margin-top: 30px;
+            background-color: #f4f4f4;
+        }
+
+        h1 {
+            margin-bottom: 5px;
+        }
+
+        #modeSelect {
+            margin: 10px;
+        }
+
+        #board {
+            display: grid;
+            grid-template-columns: repeat(3, 100px);
+            grid-template-rows: repeat(3, 100px);
+            gap: 5px;
+            justify-content: center;
+            margin: 20px auto;
+        }
+
+        .cell {
+            background-color: white;
+            font-size: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border: 2px solid #333;
+        }
+
+        .cell:hover {
+            background-color: #ddd;
+        }
+
+        #status {
+            font-size: 18px;
+            margin-top: 10px;
+        }
+
+        #scoreboard {
+            margin-top: 15px;
+            font-size: 18px;
+        }
+
+        button {
+            margin-top: 10px;
+            padding: 8px 15px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Tic Tac Toe</h1>
+
+<div id="modeSelect">
+    <button onclick="setMode('coop')">2 Player (Co-op)</button>
+    <button onclick="setMode('ai')">Play vs Computer</button>
+</div>
+
+<p id="status">Select a mode to start</p>
+
+<div id="board"></div>
+
+<div id="scoreboard">
+    <p>Scoreboard:</p>
+    <p>X: <span id="scoreX">0</span> | 
+       O: <span id="scoreO">0</span> | 
+       Draws: <span id="scoreDraw">0</span></p>
+</div>
+
+<button onclick="resetGame()">Restart Round</button>
+
+<script>
+    const board = document.getElementById("board");
+    const statusText = document.getElementById("status");
+    const scoreX = document.getElementById("scoreX");
+    const scoreO = document.getElementById("scoreO");
+    const scoreDraw = document.getElementById("scoreDraw");
+
+    let currentPlayer = "X";
+    let cells = [];
+    let gameActive = false;
+    let mode = null;
+
+    let scores = { X: 0, O: 0, draw: 0 };
+
+    // Create board
+    for (let i = 0; i < 9; i++) {
+        const cell = document.createElement("div");
+        cell.classList.add("cell");
+        cell.dataset.index = i;
+        cell.addEventListener("click", handleClick);
+        board.appendChild(cell);
+        cells.push(cell);
+    }
+
+    function setMode(selectedMode) {
+        mode = selectedMode;
+        resetGame();
+        gameActive = true;
+        statusText.textContent = "Player X's turn";
+    }
+
+    function handleClick(e) {
+        if (!gameActive) return;
+
+        const cell = e.target;
+        if (cell.textContent !== "") return;
+
+        cell.textContent = currentPlayer;
+
+        if (checkWinner()) {
+            statusText.textContent = currentPlayer + " wins!";
+            scores[currentPlayer]++;
+            updateScore();
+            gameActive = false;
+            return;
+        }
+
+        if (cells.every(c => c.textContent !== "")) {
+            statusText.textContent = "It's a draw!";
+            scores.draw++;
+            updateScore();
+            gameActive = false;
+            return;
+        }
+
+        currentPlayer = currentPlayer === "X" ? "O" : "X";
+        statusText.textContent = "Player " + currentPlayer + "'s turn";
+
+        if (mode === "ai" && currentPlayer === "O") {
+            setTimeout(aiMove, 500);
+        }
+    }
+
+    function aiMove() {
+        let emptyCells = cells.filter(c => c.textContent === "");
+        if (emptyCells.length === 0) return;
+
+        let randomCell = emptyCells[Math.floor(Math.random() * emptyCells.length)];
+        randomCell.click();
+    }
+
+    function checkWinner() {
+        const winPatterns = [
+            [0,1,2],[3,4,5],[6,7,8],
+            [0,3,6],[1,4,7],[2,5,8],
+            [0,4,8],[2,4,6]
+        ];
+
+        return winPatterns.some(pattern =>
+            pattern.every(index =>
+                cells[index].textContent === currentPlayer
+            )
+        );
+    }
+
+    function updateScore() {
+        scoreX.textContent = scores.X;
+        scoreO.textContent = scores.O;
+        scoreDraw.textContent = scores.draw;
+    }
+
+    function resetGame() {
+        cells.forEach(cell => cell.textContent = "");
+        currentPlayer = "X";
+        gameActive = true;
+        statusText.textContent = mode 
+            ? "Player X's turn" 
+            : "Select a mode to start";
+    }
+</script>
+
+</body>
+</html>
